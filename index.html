@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Logbook & Kalkulator Kerjasama Retail Affinity - BCAinsurance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #005baa;
+      --primary-dark: #004380;
+      --accent: #00a8e8;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white; padding: 16px 28px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+    header p { margin: 2px 0 0; font-size: 11px; opacity: 0.85; }
+
+    .wilayah-switcher { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .wilayah-switcher select, .wilayah-switcher button {
+      padding: 7px 12px; border-radius: 6px; border: none; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .wilayah-switcher select { background: white; color: var(--text); }
+    .btn-export { background: var(--success); color: white; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex; gap: 6px; background: white; padding: 10px 28px; border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 8px 16px; border: 1px solid transparent; background: transparent; border-radius: 6px;
+      cursor: pointer; font-weight: 500; color: var(--muted); transition: 0.2s; white-space: nowrap;
+    }
+    .tab-btn.active { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; font-weight: 600; }
+
+    /* Container & KPI */
+    .container { max-width: 1440px; margin: 20px auto; padding: 0 24px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .kpi-card {
+      background: var(--card); padding: 16px; border-radius: 10px; border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-card .label { font-size: 11px; color: var(--muted); font-weight: 500; text-transform: uppercase; }
+    .kpi-card .value { font-size: 20px; font-weight: 700; color: var(--primary); margin-top: 6px; }
+    .kpi-card .sub { font-size: 11px; color: var(--success); margin-top: 4px; }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--card); border-radius: 10px; border: 1px solid var(--border);
+      padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .card-header h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--primary-dark); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 600; color: var(--muted); position: sticky; top: 0; }
+    tr:hover { background: #f8fafc; }
+
+    /* Badges & Buttons */
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; display: inline-block; }
+    .badge-won { background: #d1fae5; color: #065f46; }
+    .badge-lost { background: #fee2e2; color: #991b1b; }
+    .badge-warm { background: #fef3c7; color: #92400e; }
+    .badge-new { background: #e0f2fe; color: #075985; }
+
+    .btn {
+      padding: 7px 14px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: white; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* Forms & Grid */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: white;
+    }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); }
+
+    /* Result Box Calculator */
+    .calc-result {
+      background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 16px; margin-top: 16px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
+    }
+    .calc-item span { display: block; font-size: 11px; color: var(--muted); }
+    .calc-item strong { font-size: 15px; color: var(--primary-dark); }
+
+    /* Signature Pad */
+    .sig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .sig-box { border: 1px dashed #94a3b8; border-radius: 8px; padding: 10px; text-align: center; background: #fafafa; }
+    canvas.sig-pad { border: 1px solid #cbd5e1; background: white; border-radius: 4px; width: 100%; height: 110px; cursor: crosshair; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 999;
+      justify-content: center; align-items: center; padding: 20px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-content {
+      background: white; border-radius: 12px; width: 100%; max-width: 920px; max-height: 90vh;
+      overflow-y: auto; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .section-hidden { display: none; }
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Logbook PKS Retail Affinity & Potential Calculator</h1>
+    <p>PT Asuransi Umum BCA — Monitoring Multi-Wilayah, Digital Form 1 & 2, dan Simulasi Premi</p>
+  </div>
+  <div class="wilayah-switcher">
+    <select id="filterWilayah" onchange="onWilayahChange()">
+      <option value="ALL">🌐 All Wilayah (Gabungan)</option>
+      <option value="Wilayah 1">📍 Wilayah 1</option>
+      <option value="Wilayah 2">📍 Wilayah 2</option>
+      <option value="Wilayah 3" selected>📍 Wilayah 3</option>
+    </select>
+    <select id="filterCabang" onchange="renderAll()">
+      <option value="ALL">Semua Cabang</option>
+    </select>
+    <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('tab-monitoring', this)">1. Monitoring Leads & Pipeline</button>
+  <button class="tab-btn" onclick="switchTab('tab-forms', this)">2. Pengajuan Form 1 & Form 2 (Upload & Sign)</button>
+  <button class="tab-btn" onclick="switchTab('tab-calculator', this)">3. Kalkulator Potensi Premi (MPAR / Travel / Others)</button>
+  <button class="tab-btn" onclick="switchTab('tab-master', this)">4. Master Paket Insurance & Cabang (Edit/Tambah)</button>
+</div>
+
+<div class="container">
+  <!-- KPI SUMMARY -->
+  <div class="kpi-grid" id="kpiContainer"></div>
+
+  <!-- TAB 1: MONITORING LEADS -->
+  <div id="tab-monitoring" class="tab-section">
+    <div class="card">
+      <div class="card-header">
+        <h2>Tracker Monitoring Leads (<span id="lblActiveScope">Wilayah 3</span>)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="searchLead" placeholder="Cari Nama PT / Brand / BS..." onkeyup="renderLeadsTable()" style="padding:7px 10px; border:1px solid var(--border); border-radius:6px;">
+          <select id="filterStatusLead" onchange="renderLeadsTable()" style="padding:7px 10px; border:1px solid var(--border); border-radius:6px;">
+            <option value="ALL">Semua Status</option>
+            <option value="New Lead">New Lead</option>
+            <option value="Warm">Warm</option>
+            <option value="Closed Won">Closed Won</option>
+            <option value="Closed Lost">Closed Lost</option>
+          </select>
+          <button class="btn btn-primary" onclick="openLeadModal()">+ Tambah Leads Baru</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Wilayah</th>
+              <th>Cabang BCAi</th>
+              <th>BS BCAi</th>
+              <th>Current Stage</th>
+              <th>Progress</th>
+              <th>Nama PT / Brand</th>
+              <th>Produk</th>
+              <th>Skema</th>
+              <th>Status Leads</th>
+              <th>Potensi Bundling/Thn</th>
+              <th>Potensi Optional/Thn</th>
+              <th>Form 1 & 2</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="leadsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: DIGITAL FORM 1 & FORM 2 + UPLOAD + E-SIGNATURE -->
+  <div id="tab-forms" class="tab-section section-hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>Pengajuan Kerjasama (Form 1 & Form 2) + Upload Dokumen & Tanda Tangan</h2>
+        <div style="display:flex; gap:8px;">
+          <select id="formLeadSelector" onchange="loadLeadToForm()" style="padding:7px 12px; border:1px solid var(--border); border-radius:6px; min-width:260px;">
+            <option value="">-- Pilih Leads dari Logbook --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="btn btn-primary" id="btnShowF1" onclick="toggleFormSub('form1Box')">Form 1: Inisiasi Awal Kerjasama</button>
+        <button class="btn btn-outline" id="btnShowF2" onclick="toggleFormSub('form2Box')">Form 2: Pengajuan Kerjasama & Approval</button>
+      </div>
+
+      <!-- FORM 1 -->
+      <div id="form1Box">
+        <h3 style="margin-top:0; color:var(--primary);">FORMULIR 1 — INISIASI KERJASAMA BCAINSURANCE</h3>
+        <div class="form-grid">
+          <div class="form-group"><label>Nama PIC / Marketing</label><input type="text" id="f1_pic"></div>
+          <div class="form-group"><label>Kantor Cabang / Pusat</label><input type="text" id="f1_cabang"></div>
+          <div class="form-group"><label>Sinergi BCA</label><select id="f1_sinergi"><option>YA</option><option>TIDAK</option></select></div>
+          <div class="form-group"><label>Nama Perusahaan (PT)</label><input type="text" id="f1_pt"></div>
+          <div class="form-group"><label>Nama Merchant / Brand</label><input type="text" id="f1_brand"></div>
+          <div class="form-group"><label>Kategori Usaha</label><input type="text" id="f1_kategori" placeholder="Retail / Travel / Sport / Pendidikan"></div>
+          <div class="form-group"><label>Potensi Penjualan / Bulan (Rp)</label><input type="number" id="f1_sales"></div>
+          <div class="form-group"><label>Volume Transaksi / Bulan</label><input type="number" id="f1_vol"></div>
+          <div class="form-group"><label>Produk Asuransi Ditawarkan</label>
+            <select id="f1_produk">
+              <option>MPAR / EEI / EW</option>
+              <option>Travel Insurance</option>
+              <option>PA Sports / Visitor / Pendidikan</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Asuransi / Broker Existing</label><input type="text" id="f1_existing" placeholder="Nama asuransi existing (jika ada)"></div>
+          <div class="form-group"><label>Premi & Akuisisi Existing</label><input type="text" id="f1_existing_premi" placeholder="Contoh: Rate 0.5%, Akuisisi 25%"></div>
+          <div class="form-group"><label>Upload File Form 1 (PDF/DOCX/Scan)</label><input type="file" id="f1_file" onchange="handleFileUpload(this, 'form1FileName')">
+            <small id="form1FileName" style="color:var(--success);"></small>
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="saveFormSubmission(1)">Simpan & Tandai Form 1 Selesai</button>
+        </div>
+      </div>
+
+      <!-- FORM 2 -->
+      <div id="form2Box" class="section-hidden">
+        <h3 style="margin-top:0; color:var(--primary);">FORMULIR 2 — PENGAJUAN KERJASAMA BUSB BCAINSURANCE</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Template Produk Form 2</label>
+            <select id="f2_template" onchange="renderDynamicForm2Fields()">
+              <option value="MPAR">Kategori 1: EEI / MPAR / Extended Warranty</option>
+              <option value="TRAVEL">Kategori 2: Travel Insurance</option>
+              <option value="PA">Kategori 3: Personal Accident (PA Sports / Visitor / Pendidikan)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>NPWP & Legalitas (SIUP/Akta)</label>
+            <select id="f2_legal"><option>Lengkap & Terlampir</option><option>Menyusul saat PKS</option></select>
+          </div>
+          <div class="form-group"><label>Tidak Dalam Sanksi / Kepailitan / Berita Negatif</label>
+            <select id="f2_clean"><option>YA (Clear)</option><option>TIDAK (Perlu Review)</option></select>
+          </div>
+          <div class="form-group"><label>Skema Pemasaran</label>
+            <select id="f2_skema"><option>Bundling</option><option>Optional</option><option>Optional & Bundling</option></select>
+          </div>
+          <div class="form-group"><label>Pengiriman Data Penutupan</label>
+            <select id="f2_tools"><option>API</option><option>Uploader</option><option>Digital Retail</option><option>Manual</option></select>
+          </div>
+          <div class="form-group"><label>Upload Form 2 & Lampiran Legalitas</label>
+            <input type="file" id="f2_file" onchange="handleFileUpload(this, 'form2FileName')">
+            <small id="form2FileName" style="color:var(--success);"></small>
+          </div>
+        </div>
+
+        <!-- Dynamic Fields per Product -->
+        <div id="f2_dynamic_fields" class="form-grid" style="margin-top:14px; padding:14px; background:#f8fafc; border-radius:8px; border:1px solid var(--border);"></div>
+
+        <h4 style="margin:18px 0 6px;">Tanda Tangan Digital Persetujuan (E-Signature)</h4>
+        <div class="sig-grid">
+          <div class="sig-box">
+            <label><strong>Yang Mengajukan (Marketing)</strong></label>
+            <canvas id="sig_marketing" class="sig-pad"></canvas>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearSig('sig_marketing')">Hapus Sign</button>
+          </div>
+          <div class="sig-box">
+            <label><strong>Mengetahui (Kepala Cabang)</strong></label>
+            <canvas id="sig_kacab" class="sig-pad"></canvas>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearSig('sig_kacab')">Hapus Sign</button>
+          </div>
+          <div class="sig-box">
+            <label><strong>Menyetujui (Business Strategy)</strong></label>
+            <canvas id="sig_bs" class="sig-pad"></canvas>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearSig('sig_bs')">Hapus Sign</button>
+          </div>
+          <div class="sig-box">
+            <label><strong>Menyetujui (Koordinator Wilayah)</strong></label>
+            <canvas id="sig_korwil" class="sig-pad"></canvas>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearSig('sig_korwil')">Hapus Sign</button>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="saveFormSubmission(2)">Simpan Form 2 + E-Signature ke Leads</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: 3 VERSI KALKULATOR POTENSI PREMI -->
+  <div id="tab-calculator" class="tab-section section-hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>Kalkulator Perhitungan Potensi Kerjasama (3 Versi Produk)</h2>
+        <select id="calcLeadTarget" style="padding:7px 12px; border:1px solid var(--border); border-radius:6px;">
+          <option value="">-- Opsional: Pilih Leads untuk Simpan Hasil --</option>
+        </select>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="btn btn-primary" id="btnCalcMpar" onclick="switchCalc('calc-mpar', this)">1. MPAR / EEI / Extended Warranty</button>
+        <button class="btn btn-outline" id="btnCalcTravel" onclick="switchCalc('calc-travel', this)">2. Travel Insurance</button>
+        <button class="btn btn-outline" id="btnCalcOthers" onclick="switchCalc('calc-others', this)">3. Others (PA & Paket Santunan)</button>
+      </div>
+
+      <!-- KALKULATOR 1: MPAR / EEI / EW -->
+      <div id="calc-mpar" class="calc-panel">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Jenis Premi</label>
+            <select id="mpar_jenis" onchange="calcMPAR()">
+              <option value="Rate">Rate (%)</option>
+              <option value="Tiering">Tiering (Nominal Flat)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Volume Transaksi / Tahun</label><input type="number" id="mpar_vol" value="1200" oninput="calcMPAR()"></div>
+          <div class="form-group"><label>TSI Produk Average (Rp)</label><input type="number" id="mpar_tsi" value="3000000" oninput="calcMPAR()"></div>
+          <div class="form-group"><label>Rate Bottom Premi (%) / Premi Tiering (Rp)</label><input type="number" id="mpar_rate_or_flat" value="2" step="0.1" oninput="calcMPAR()"></div>
+          <div class="form-group">
+            <label>Paket Extended Warranty (EW)</label>
+            <select id="mpar_ew" onchange="calcMPAR()"></select>
+          </div>
+          <div class="form-group"><label>Asumsi Penetrasi Optional (%)</label><input type="number" id="mpar_opt_pct" value="30" oninput="calcMPAR()"></div>
+          <div class="form-group"><label>Komisi 1 - Utama (%)</label><input type="number" id="mpar_kom1" value="35" oninput="calcMPAR()"></div>
+          <div class="form-group"><label>Komisi 2 - Lainnya (%)</label><input type="number" id="mpar_kom2" value="0" oninput="calcMPAR()"></div>
+        </div>
+        <div class="calc-result" id="res_mpar"></div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="applyCalcToLead('MPAR')">Simpan Hasil Kalkulasi ke Leads Terpilih</button>
+      </div>
+
+      <!-- KALKULATOR 2: TRAVEL INSURANCE -->
+      <div id="calc-travel" class="calc-panel section-hidden">
+        <div class="form-grid">
+          <div class="form-group"><label>Volume Ticketing / Tahun (Pax)</label><input type="number" id="trv_vol" value="20000" oninput="calcTravel()"></div>
+          <div class="form-group"><label>Komposisi FIT (%)</label><input type="number" id="trv_fit_pct" value="70" oninput="calcTravel()"></div>
+          <div class="form-group"><label>Komposisi Group (%)</label><input type="number" id="trv_grp_pct" value="30" oninput="calcTravel()"></div>
+          <div class="form-group"><label>Tujuan Domestik (%)</label><input type="number" id="trv_dom_pct" value="60" oninput="calcTravel()"></div>
+          <div class="form-group"><label>Tujuan Asia Pasifik (%)</label><input type="number" id="trv_asia_pct" value="25" oninput="calcTravel()"></div>
+          <div class="form-group"><label>Tujuan Internasional / Worldwide (%)</label><input type="number" id="trv_intl_pct" value="15" oninput="calcTravel()"></div>
+          <div class="form-group"><label>Paket Travel FIT (Master)</label><select id="trv_pkg_fit" onchange="calcTravel()"></select></div>
+          <div class="form-group"><label>Paket Travel Group (Master)</label><select id="trv_pkg_grp" onchange="calcTravel()"></select></div>
+          <div class="form-group"><label>Asumsi Penetrasi Optional (%)</label><input type="number" id="trv_opt_pct" value="25" oninput="calcTravel()"></div>
+          <div class="form-group"><label>Komisi 1 (%) + Komisi 2 (%)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" id="trv_kom1" value="35" oninput="calcTravel()">
+              <input type="number" id="trv_kom2" value="0" oninput="calcTravel()">
+            </div>
+          </div>
+        </div>
+        <div class="calc-result" id="res_travel"></div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="applyCalcToLead('TRAVEL')">Simpan Hasil Kalkulasi ke Leads Terpilih</button>
+      </div>
+
+      <!-- KALKULATOR 3: OTHERS (PA & PAKET SANTUNAN) -->
+      <div id="calc-others" class="calc-panel section-hidden">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Pilih Paket Santunan (Master Paket Insurance)</label>
+            <select id="oth_paket" onchange="calcOthers()"></select>
+          </div>
+          <div class="form-group"><label>Volume Pax / Transaksi per Tahun</label><input type="number" id="oth_vol" value="10000" oninput="calcOthers()"></div>
+          <div class="form-group"><label>Asumsi Penetrasi Optional (%)</label><input type="number" id="oth_opt_pct" value="10" oninput="calcOthers()"></div>
+          <div class="form-group"><label>Komisi 1 - Utama (%)</label><input type="number" id="oth_kom1" value="30" oninput="calcOthers()"></div>
+          <div class="form-group"><label>Komisi 2 - Lainnya (%)</label><input type="number" id="oth_kom2" value="0" oninput="calcOthers()"></div>
+        </div>
+        <div class="calc-result" id="res_others"></div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="applyCalcToLead('OTHERS')">Simpan Hasil Kalkulasi ke Leads Terpilih</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: MASTER PAKET INSURANCE & CABANG (EDITABLE / ADD / DELETE) -->
+  <div id="tab-master" class="tab-section section-hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>Master Paket Insurance (Dapat Ditambah, Diedit, atau Dihapus)</h2>
+        <button class="btn btn-primary" onclick="addNewPackage()">+ Tambah Paket / Tarif Baru</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kategori Produk</th>
+              <th>Nama Paket</th>
+              <th>Durasi / Periode</th>
+              <th>Harga Premi (Rp) / Rate (%)</th>
+              <th>Nilai Pertanggungan (UP) / Keterangan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="masterPackageBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Master Wilayah & Daftar Cabang BCAinsurance</h2>
+        <button class="btn btn-primary" onclick="addNewBranch()">+ Tambah Cabang ke Wilayah</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Wilayah</th>
+              <th>Nama Cabang BCAi</th>
+              <th>MBD / MBO</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="masterBranchBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TAMBAH / EDIT LEADS -->
+<div class="modal-backdrop" id="leadModal">
+  <div class="modal-content">
+    <div class="card-header">
+      <h2 id="leadModalTitle">Tambah Leads Kerjasama Baru</h2>
+      <button class="btn btn-outline btn-sm" onclick="closeLeadModal()">✕ Tutup</button>
+    </div>
+    <input type="hidden" id="editLeadId">
+    <div class="form-grid">
+      <div class="form-group"><label>Wilayah</label>
+        <select id="m_wilayah" onchange="syncModalBranches()">
+          <option value="Wilayah 1">Wilayah 1</option>
+          <option value="Wilayah 2">Wilayah 2</option>
+          <option value="Wilayah 3">Wilayah 3</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Cabang BCAi</label><select id="m_cabang"></select></div>
+      <div class="form-group"><label>BS BCAi</label><input type="text" id="m_bs" placeholder="Hugo / Tere / Alfon / Razhi"></div>
+      <div class="form-group"><label>Marketing BCAi</label><input type="text" id="m_mkt"></div>
+      <div class="form-group"><label>Nama PT</label><input type="text" id="m_pt"></div>
+      <div class="form-group"><label>Nama Brand / Toko</label><input type="text" id="m_brand"></div>
+      <div class="form-group"><label>Jenis Produk</label>
+        <select id="m_produk">
+          <option>MPAR/EEI</option>
+          <option>MPAR/EEI/EW</option>
+          <option>TRAVEL</option>
+          <option>PA</option>
+          <option>EW</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Skema Pemasaran</label>
+        <select id="m_skema">
+          <option>Bundling</option>
+          <option>Optional</option>
+          <option>Optional & Bundling</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Current Stage</label>
+        <select id="m_stage">
+          <option>Negosiasi</option>
+          <option>Review BS</option>
+          <option>Review Prodev</option>
+          <option>Review Underwriting</option>
+          <option>Review Legal</option>
+          <option>Persiapan Operasional</option>
+          <option>Sudah Berjalan</option>
+          <option>Batal Negosiasi</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Progress PKS (%)</label><input type="number" id="m_progress" min="0" max="100" value="10"></div>
+      <div class="form-group"><label>Status Leads</label>
+        <select id="m_status">
+          <option>New Lead</option>
+          <option>Warm</option>
+          <option>Closed Won</option>
+          <option>Closed Lost</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Target Live</label><input type="date" id="m_targetLive"></div>
+      <div class="form-group"><label>Potensi Premi Bundling (/Tahun)</label><input type="number" id="m_bundling" value="0"></div>
+      <div class="form-group"><label>Potensi Premi Optional (/Tahun)</label><input type="number" id="m_optional" value="0"></div>
+    </div>
+    <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-outline" onclick="closeLeadModal()">Batal</button>
+      <button class="btn btn-primary" onclick="saveLead()">Simpan Data Leads</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ======================== 1. DATA INITIALIZATION (LOCALSTORAGE) ========================
+  const defaultBranches = [
+    { id: 1, wilayah: 'Wilayah 1', cabang: 'WTC', mbo: 'MBL D' },
+    { id: 2, wilayah: 'Wilayah 1', cabang: 'BEKASI', mbo: 'MBL D' },
+    { id: 3, wilayah: 'Wilayah 1', cabang: 'MAKASSAR', mbo: 'MBO MAKASSAR' },
+    { id: 4, wilayah: 'Wilayah 2', cabang: 'SURABAYA', mbo: 'MBO SURABAYA' },
+    { id: 5, wilayah: 'Wilayah 2', cabang: 'SEMARANG', mbo: 'MBO SEMARANG' },
+    { id: 6, wilayah: 'Wilayah 2', cabang: 'DENPASAR', mbo: 'MBO BALI' },
+    { id: 7, wilayah: 'Wilayah 3', cabang: 'TASIKMALAYA', mbo: 'MBO BANDUNG' },
+    { id: 8, wilayah: 'Wilayah 3', cabang: 'TANGERANG', mbo: 'MBL C' },
+    { id: 9, wilayah: 'Wilayah 3', cabang: 'SUKABUMI', mbo: 'MBO BANDUNG' },
+    { id: 10, wilayah: 'Wilayah 3', cabang: 'BANDUNG', mbo: 'MBO BANDUNG' }
+  ];
+
+  const defaultPackages = [
+    { id: 101, category: 'PA (Sport/Visitor/Pendidikan)', name: 'Paket A', duration: '5 Jam', price: 1600, up: 'Rp 10.000.000' },
+    { id: 102, category: 'PA (Sport/Visitor/Pendidikan)', name: 'Paket A', duration: '1 Hari', price: 4000, up: 'Rp 10.000.000' },
+    { id: 103, category: 'PA (Sport/Visitor/Pendidikan)', name: 'Paket A', duration: '1 Bulan', price: 11250, up: 'Rp 10.000.000' },
+    { id: 104, category: 'PA (Sport/Visitor/Pendidikan)', name: 'Paket A', duration: '12 Bulan', price: 78750, up: 'Rp 10.000.000' },
+    { id: 105, category: 'PA (Sport/Visitor/Pendidikan)', name: 'Paket B', duration: '5 Jam', price: 11800, up: 'Rp 15.000.000' },
+    { id: 106, category: 'PA (Sport/Visitor/Pendidikan)', name: 'Paket C', duration: '1 Hari', price: 15000, up: 'Rp 25.000.000' },
+    { id: 107, category: 'PA (Sport/Visitor/Pendidikan)', name: 'Paket F', duration: '5 Jam', price: 12000, up: 'Rp 150.000.000' },
+    { id: 201, category: 'Extended Warranty (EW)', name: 'EW+1 (Rate %)', duration: 'Max Existing 4 Thn', price: 2, up: '2% x TSI' },
+    { id: 202, category: 'Extended Warranty (EW)', name: 'EW+2 (Rate %)', duration: 'Max Existing 3 Thn', price: 4, up: '4% x TSI' },
+    { id: 203, category: 'Extended Warranty (EW)', name: 'EW+3 (Rate %)', duration: 'Max Existing 2 Thn', price: 6, up: '6% x TSI' },
+    { id: 204, category: 'Extended Warranty (EW)', name: 'EW+4 (Rate %)', duration: 'Max Existing 1 Thn', price: 8, up: '8% x TSI' },
+    { id: 301, category: 'Travel Insurance', name: 'Travel FIT Standard', duration: 'Per Trip', price: 45000, up: 'Santunan hingga Rp 500 Jt' },
+    { id: 302, category: 'Travel Insurance', name: 'Travel Group Basic', duration: 'Per Trip', price: 25000, up: 'Santunan hingga Rp 250 Jt' }
+  ];
+
+  const defaultLeads = [
+    {
+      id: 1, wilayah: 'Wilayah 3', cabang: 'TASIKMALAYA', bs: 'Hugo', mkt: 'Apip', stage: 'Negosiasi', progress: 10,
+      pt: 'CV. ALPHA ANUGERAH ABADI', brand: 'Asia Bangunan', produk: 'MPAR/EEI', skema: 'Optional & Bundling',
+      status: 'Closed Won', bundling: 696000000, optional: 208800000, targetLive: '2026-08-10',
+      form1Done: true, form2Done: false, form1File: 'Form1_AsiaBangunan.pdf', form2File: '', signatures: {}
+    },
+    {
+      id: 2, wilayah: 'Wilayah 3', cabang: 'TANGERANG', bs: 'Hugo', mkt: 'Andhika', stage: 'Persiapan Operasional', progress: 90,
+      pt: 'PT ARTHA JAYA MAS', brand: 'Artha Jaya', produk: 'MPAR/EEI', skema: 'Optional',
+      status: 'Closed Won', bundling: 15000000, optional: 4500000, targetLive: '2026-08-10',
+      form1Done: true, form2Done: true, form1File: 'Form1_Artha.pdf', form2File: 'Form2_Artha.pdf', signatures: {}
+    },
+    {
+      id: 3, wilayah: 'Wilayah 3', cabang: 'TANGERANG', bs: 'Tere', mkt: 'Pretty', stage: 'Sudah Berjalan', progress: 100,
+      pt: 'PT Atalanta Multi Wisata', brand: 'Atalanta Tour & Travel', produk: 'TRAVEL', skema: 'Optional',
+      status: 'Closed Won', bundling: 450000000, optional: 112500000, targetLive: '2026-07-13',
+      form1Done: true, form2Done: true, form1File: 'Form1_Atalanta.pdf', form2File: 'Form2_Atalanta.pdf', signatures: {}
+    },
+    {
+      id: 4, wilayah: 'Wilayah 1', cabang: 'BEKASI', bs: 'Alfon', mkt: 'Rina', stage: 'Review Prodev', progress: 35,
+      pt: 'PT SPORTINDO SEJAHTERA', brand: 'Arena Padel Bekasi', produk: 'PA', skema: 'Bundling',
+      status: 'Warm', bundling: 84000000, optional: 8400000, targetLive: '2026-09-15',
+      form1Done: true, form2Done: false, form1File: '', form2File: '', signatures: {}
+    },
+    {
+      id: 5, wilayah: 'Wilayah 2', cabang: 'SURABAYA', bs: 'Razhi', mkt: 'Budi', stage: 'Review Underwriting', progress: 50,
+      pt: 'PT SOLUSI SUKSES SEJATI', brand: 'DGADGET STORE', produk: 'MPAR/EEI/EW', skema: 'Optional & Bundling',
+      status: 'Warm', bundling: 120000000, optional: 36000000, targetLive: '2026-10-01',
+      form1Done: true, form2Done: true, form1File: '', form2File: '', signatures: {}
+    }
+  ];
+
+  let branches = JSON.parse(localStorage.getItem('bcai_branches')) || defaultBranches;
+  let packages = JSON.parse(localStorage.getItem('bcai_packages')) || defaultPackages;
+  let leads = JSON.parse(localStorage.getItem('bcai_leads')) || defaultLeads;
+
+  function persistData() {
+    localStorage.setItem('bcai_branches', JSON.stringify(branches));
+    localStorage.setItem('bcai_packages', JSON.stringify(packages));
+    localStorage.setItem('bcai_leads', JSON.stringify(leads));
+  }
+
+  const fmtRp = (num) => 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+
+  // ======================== 2. NAVIGATION & WILAYAH FILTER ========================
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-section').forEach(el => el.classList.add('section-hidden'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.remove('section-hidden');
+    btn.classList.add('active');
+  }
+
+  function onWilayahChange() {
+    const w = document.getElementById('filterWilayah').value;
+    const cabangSelect = document.getElementById('filterCabang');
+    cabangSelect.innerHTML = '<option value="ALL">Semua Cabang</option>';
+    const filtered = w === 'ALL' ? branches : branches.filter(b => b.wilayah === w);
+    filtered.forEach(b => {
+      cabangSelect.innerHTML += `<option value="${b.cabang}">${b.cabang} (${b.wilayah})</option>`;
+    });
+    renderAll();
+  }
+
+  function getFilteredLeads() {
+    const w = document.getElementById('filterWilayah').value;
+    const c = document.getElementById('filterCabang').value;
+    const q = (document.getElementById('searchLead')?.value || '').toLowerCase();
+    const st = document.getElementById('filterStatusLead')?.value || 'ALL';
+
+    return leads.filter(l => {
+      if (w !== 'ALL' && l.wilayah !== w) return false;
+      if (c !== 'ALL' && l.cabang !== c) return false;
+      if (st !== 'ALL' && l.status !== st) return false;
+      if (q && !(`${l.pt} ${l.brand} ${l.bs} ${l.cabang}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+  }
+
+  function renderAll() {
+    const w = document.getElementById('filterWilayah').value;
+    const c = document.getElementById('filterCabang').value;
+    document.getElementById('lblActiveScope').innerText = w === 'ALL' ? 'All Wilayah (Nasional)' : `${w}${c !== 'ALL' ? ' - ' + c : ''}`;
+
+    renderKPI();
+    renderLeadsTable();
+    populateLeadSelectors();
+    renderMasterTables();
+    populateCalculatorDropdowns();
+  }
+
+  function renderKPI() {
+    const data = getFilteredLeads();
+    const total = data.length;
+    const won = data.filter(d => d.status === 'Closed Won').length;
+    const sumBundling = data.reduce((acc, d) => acc + Number(d.bundling || 0), 0);
+    const sumOptional = data.reduce((acc, d) => acc + Number(d.optional || 0), 0);
+    const readyForms = data.filter(d => d.form1Done && d.form2Done).length;
+
+    document.getElementById('kpiContainer').innerHTML = `
+      <div class="kpi-card"><div class="label">Total Pipeline Leads</div><div class="value">${total} Merchant</div><div class="sub">${won} Closed Won (${total ? Math.round(won/total*100) : 0}%)</div></div>
+      <div class="kpi-card"><div class="label">Potensi Premi Bundling / Thn</div><div class="value">${fmtRp(sumBundling)}</div><div class="sub">Proyeksi 100% Penetrasi</div></div>
+      <div class="kpi-card"><div class="label">Potensi Premi Optional / Thn</div><div class="value">${fmtRp(sumOptional)}</div><div class="sub">Proyeksi Konservatif</div></div>
+      <div class="kpi-card"><div class="label">Kelengkapan Form 1 & 2</div><div class="value">${readyForms} / ${total}</div><div class="sub">Siap Proposal & PKS</div></div>
+    `;
+  }
+
+  // ======================== 3. LEADS TABLE & MODAL ========================
+  function renderLeadsTable() {
+    const data = getFilteredLeads();
+    const tbody = document.getElementById('leadsTableBody');
+    tbody.innerHTML = data.map(l => {
+      const badgeCls = l.status === 'Closed Won' ? 'badge-won' : l.status === 'Closed Lost' ? 'badge-lost' : l.status === 'Warm' ? 'badge-warm' : 'badge-new';
+      return `
+        <tr>
+          <td><strong>${l.wilayah}</strong></td>
+          <td>${l.cabang}</td>
+          <td>${l.bs}</td>
+          <td>${l.stage}</td>
+          <td>${l.progress}%</td>
+          <td><strong>${l.pt}</strong><br><small style="color:var(--muted)">${l.brand || '-'}</small></td>
+          <td>${l.produk}</td>
+          <td>${l.skema}</td>
+          <td><span class="badge ${badgeCls}">${l.status}</span></td>
+          <td>${fmtRp(l.bundling)}</td>
+          <td>${fmtRp(l.optional)}</td>
+          <td>
+            <span class="badge ${l.form1Done ? 'badge-won' : 'badge-lost'}">F1</span>
+            <span class="badge ${l.form2Done ? 'badge-won' : 'badge-lost'}">F2</span>
+          </td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="openLeadModal(${l.id})">Edit</button>
+            <button class="btn btn-primary btn-sm" onclick="jumpToForm(${l.id})">Form & Sign</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openLeadModal(id = null) {
+    document.getElementById('leadModal').classList.add('show');
+    if (id) {
+      const l = leads.find(x => x.id === id);
+      document.getElementById('leadModalTitle').innerText = 'Edit Data Leads';
+      document.getElementById('editLeadId').value = l.id;
+      document.getElementById('m_wilayah').value = l.wilayah;
+      syncModalBranches();
+      document.getElementById('m_cabang').value = l.cabang;
+      document.getElementById('m_bs').value = l.bs;
+      document.getElementById('m_mkt').value = l.mkt || '';
+      document.getElementById('m_pt').value = l.pt;
+      document.getElementById('m_brand').value = l.brand;
+      document.getElementById('m_produk').value = l.produk;
+      document.getElementById('m_skema').value = l.skema;
+      document.getElementById('m_stage').value = l.stage;
+      document.getElementById('m_progress').value = l.progress;
+      document.getElementById('m_status').value = l.status;
+      document.getElementById('m_targetLive').value = l.targetLive || '';
+      document.getElementById('m_bundling').value = l.bundling;
+      document.getElementById('m_optional').value = l.optional;
+    } else {
+      document.getElementById('leadModalTitle').innerText = 'Tambah Leads Kerjasama Baru';
+      document.getElementById('editLeadId').value = '';
+      syncModalBranches();
+    }
+  }
+
+  function closeLeadModal() {
+    document.getElementById('leadModal').classList.remove('show');
+  }
+
+  function syncModalBranches() {
+    const w = document.getElementById('m_wilayah').value;
+    const sel = document.getElementById('m_cabang');
+    sel.innerHTML = branches.filter(b => b.wilayah === w).map(b => `<option value="${b.cabang}">${b.cabang}</option>`).join('');
+  }
+
+  function saveLead() {
+    const idVal = document.getElementById('editLeadId').value;
+    const payload = {
+      id: idVal ? Number(idVal) : Date.now(),
+      wilayah: document.getElementById('m_wilayah').value,
+      cabang: document.getElementById('m_cabang').value,
+      bs: document.getElementById('m_bs').value,
+      mkt: document.getElementById('m_mkt').value,
+      pt: document.getElementById('m_pt').value,
+      brand: document.getElementById('m_brand').value,
+      produk: document.getElementById('m_produk').value,
+      skema: document.getElementById('m_skema').value,
+      stage: document.getElementById('m_stage').value,
+      progress: Number(document.getElementById('m_progress').value),
+      status: document.getElementById('m_status').value,
+      targetLive: document.getElementById('m_targetLive').value,
+      bundling: Number(document.getElementById('m_bundling').value),
+      optional: Number(document.getElementById('m_optional').value),
+      form1Done: idVal ? leads.find(x => x.id == idVal).form1Done : false,
+      form2Done: idVal ? leads.find(x => x.id == idVal).form2Done : false
+    };
+
+    if (idVal) {
+      const idx = leads.findIndex(x => x.id == idVal);
+      leads[idx] = { ...leads[idx], ...payload };
+    } else {
+      leads.unshift(payload);
+    }
+    persistData();
+    closeLeadModal();
+    renderAll();
+  }
+
+  // ======================== 4. FORM 1 & 2 + UPLOAD + SIGNATURE ========================
+  function populateLeadSelectors() {
+    const opts = '<option value="">-- Pilih Leads dari Logbook --</option>' +
+      leads.map(l => `<option value="${l.id}">[${l.wilayah} - ${l.cabang}] ${l.pt} (${l.produk})</option>`).join('');
+    document.getElementById('formLeadSelector').innerHTML = opts;
+    document.getElementById('calcLeadTarget').innerHTML = opts;
+  }
+
+  function jumpToForm(leadId) {
+    document.querySelectorAll('.tab-btn')[1].click();
+    document.getElementById('formLeadSelector').value = leadId;
+    loadLeadToForm();
+  }
+
+  function toggleFormSub(boxId) {
+    document.getElementById('form1Box').classList.add('section-hidden');
+    document.getElementById('form2Box').classList.add('section-hidden');
+    document.getElementById(boxId).classList.remove('section-hidden');
+    document.getElementById('btnShowF1').className = boxId === 'form1Box' ? 'btn btn-primary' : 'btn btn-outline';
+    document.getElementById('btnShowF2').className = boxId === 'form2Box' ? 'btn btn-primary' : 'btn btn-outline';
+  }
+
+  function loadLeadToForm() {
+    const id = Number(document.getElementById('formLeadSelector').value);
+    const l = leads.find(x => x.id === id);
+    if (!l) return;
+    document.getElementById('f1_pic').value = l.mkt || l.bs;
+    document.getElementById('f1_cabang').value = `${l.cabang} (${l.wilayah})`;
+    document.getElementById('f1_pt').value = l.pt;
+    document.getElementById('f1_brand').value = l.brand || '';
+    document.getElementById('form1FileName').innerText = l.form1File ? 'Terupload: ' + l.form1File : '';
+    document.getElementById('form2FileName').innerText = l.form2File ? 'Terupload: ' + l.form2File : '';
+
+    if (l.produk.includes('TRAVEL')) document.getElementById('f2_template').value = 'TRAVEL';
+    else if (l.produk.includes('PA')) document.getElementById('f2_template').value = 'PA';
+    else document.getElementById('f2_template').value = 'MPAR';
+    renderDynamicForm2Fields();
+  }
+
+  function renderDynamicForm2Fields() {
+    const tpl = document.getElementById('f2_template').value;
+    const box = document.getElementById('f2_dynamic_fields');
+    if (tpl === 'MPAR') {
+      box.innerHTML = `
+        <div class="form-group"><label>Produk Spesifik</label><select><option>MPAR</option><option>EEI</option><option>Extended Warranty (EW)</option></select></div>
+        <div class="form-group"><label>Jaminan Asuransi</label><select><option>All Risks</option><option>Total Loss Only</option><option>Partial Loss</option></select></div>
+        <div class="form-group"><label>Average Harga Barang (Rp)</label><input type="number" placeholder="5000000"></div>
+        <div class="form-group"><label>Service Center Sendiri?</label><select><option>YA</option><option>TIDAK</option></select></div>
+      `;
+    } else if (tpl === 'TRAVEL') {
+      box.innerHTML = `
+        <div class="form-group"><label>Komposisi Perjalanan</label><input type="text" placeholder="FIT 70% / Group 30%"></div>
+        <div class="form-group"><label>Rata-rata Durasi Trip (Hari)</label><input type="number" value="5"></div>
+        <div class="form-group"><label>Jaminan Tambahan</label><select><option>Individu & Family</option><option>Group</option><option>Visa Rejection</option><option>Trip Protection</option></select></div>
+      `;
+    } else {
+      box.innerHTML = `
+        <div class="form-group"><label>Jenis PA</label><select><option>PA Sports</option><option>PA Visitor</option><option>PA Pendidikan</option></select></div>
+        <div class="form-group"><label>Limit Santunan Meninggal / Cacat Tetap</label><input type="text" placeholder="Rp 25.000.000"></div>
+        <div class="form-group"><label>Limit Biaya Pengobatan (Medical)</label><input type="text" placeholder="Rp 2.500.000"></div>
+      `;
+    }
+  }
+
+  function handleFileUpload(input, labelId) {
+    if (input.files && input.files[0]) {
+      document.getElementById(labelId).innerText = 'File siap: ' + input.files[0].name;
+    }
+  }
+
+  function saveFormSubmission(formNum) {
+    const id = Number(document.getElementById('formLeadSelector').value);
+    if (!id) return alert('Pilih leads terlebih dahulu pada dropdown di atas!');
+    const idx = leads.findIndex(x => x.id === id);
+    if (formNum === 1) {
+      leads[idx].form1Done = true;
+      const f = document.getElementById('f1_file').files[0];
+      if (f) leads[idx].form1File = f.name;
+    } else {
+      leads[idx].form2Done = true;
+      const f = document.getElementById('f2_file').files[0];
+      if (f) leads[idx].form2File = f.name;
+      leads[idx].signatures = {
+        marketing: document.getElementById('sig_marketing').toDataURL(),
+        kacab: document.getElementById('sig_kacab').toDataURL(),
+        bs: document.getElementById('sig_bs').toDataURL(),
+        korwil: document.getElementById('sig_korwil').toDataURL()
+      };
+    }
+    persistData();
+    renderAll();
+    alert(`Form ${formNum} beserta lampiran & tanda tangan berhasil disimpan ke Logbook!`);
+  }
+
+  // Signature Pad Setup
+  function initSignaturePads() {
+    ['sig_marketing', 'sig_kacab', 'sig_bs', 'sig_korwil'].forEach(id => {
+      const canvas = document.getElementById(id);
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      canvas.addEventListener('mousedown', (e) => { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); });
+      canvas.addEventListener('mousemove', (e) => { if (!drawing) return; ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); });
+      canvas.addEventListener('mouseup', () => drawing = false);
+      canvas.addEventListener('mouseleave', () => drawing = false);
+    });
+  }
+  function clearSig(id) {
+    const c = document.getElementById(id);
+    c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  }
+
+  // ======================== 5. 3 VERSI KALKULATOR PREMI ========================
+  let lastCalcResult = { bundling: 0, optional: 0 };
+
+  function switchCalc(panelId, btn) {
+    document.querySelectorAll('.calc-panel').forEach(p => p.classList.add('section-hidden'));
+    document.getElementById(panelId).classList.remove('section-hidden');
+    ['btnCalcMpar', 'btnCalcTravel', 'btnCalcOthers'].forEach(id => document.getElementById(id).className = 'btn btn-outline');
+    btn.className = 'btn btn-primary';
+  }
+
+  function populateCalculatorDropdowns() {
+    const ewSelect = document.getElementById('mpar_ew');
+    ewSelect.innerHTML = '<option value="0">Tanpa Extended Warranty (0%)</option>' +
+      packages.filter(p => p.category.includes('Extended Warranty')).map(p => `<option value="${p.price}">${p.name} - Rate ${p.price}% (${p.duration})</option>`).join('');
+
+    const trvPkgs = packages.filter(p => p.category.includes('Travel'));
+    const trvOpts = trvPkgs.map(p => `<option value="${p.price}">${p.name} (${fmtRp(p.price)}/pax)</option>`).join('');
+    document.getElementById('trv_pkg_fit').innerHTML = trvOpts;
+    document.getElementById('trv_pkg_grp').innerHTML = trvOpts;
+
+    const paPkgs = packages.filter(p => p.category.includes('PA'));
+    document.getElementById('oth_paket').innerHTML = paPkgs.map(p =>
+      `<option value="${p.price}" data-up="${p.up}">${p.name} - ${p.duration} | Premi ${fmtRp(p.price)} (UP: ${p.up})</option>`
+    ).join('');
+
+    calcMPAR(); calcTravel(); calcOthers();
+  }
+
+  function calcMPAR() {
+    const jenis = document.getElementById('mpar_jenis').value;
+    const vol = Number(document.getElementById('mpar_vol').value);
+    const tsi = Number(document.getElementById('mpar_tsi').value);
+    const val = Number(document.getElementById('mpar_rate_or_flat').value);
+    const rateEW = Number(document.getElementById('mpar_ew').value) / 100;
+    const optPct = Number(document.getElementById('mpar_opt_pct').value) / 100;
+    const kom1 = Number(document.getElementById('mpar_kom1').value);
+    const kom2 = Number(document.getElementById('mpar_kom2').value);
+
+    const totalSales = vol * tsi;
+    const premiBase = jenis === 'Rate' ? totalSales * (val / 100) : vol * val;
+    const potensiEW = totalSales * rateEW;
+    const bundling = premiBase + potensiEW;
+    const optional = bundling * optPct;
+    const sisaAkuisisi = Math.max(0, 50 - (kom1 + kom2)); // Asumsi max akuisisi 50%
+
+    lastCalcResult = { bundling, optional };
+    document.getElementById('res_mpar').innerHTML = `
+      <div class="calc-item"><span>Total Sales / Tahun</span><strong>${fmtRp(totalSales)}</strong></div>
+      <div class="calc-item"><span>Potensi EW / Tahun</span><strong>${fmtRp(potensiEW)}</strong></div>
+      <div class="calc-item"><span>Potensi Premi Bundling / Thn</span><strong>${fmtRp(bundling)}</strong></div>
+      <div class="calc-item"><span>Potensi Premi Optional / Thn</span><strong>${fmtRp(optional)}</strong></div>
+      <div class="calc-item"><span>Total Komisi / Sisa Akuisisi</span><strong>${kom1 + kom2}% / ${sisaAkuisisi}%</strong></div>
+    `;
+  }
+
+  function calcTravel() {
+    const vol = Number(document.getElementById('trv_vol').value);
+    const fitPct = Number(document.getElementById('trv_fit_pct').value) / 100;
+    const grpPct = Number(document.getElementById('trv_grp_pct').value) / 100;
+    const domPct = Number(document.getElementById('trv_dom_pct').value) / 100;
+    const asiaPct = Number(document.getElementById('trv_asia_pct').value) / 100;
+    const intlPct = Number(document.getElementById('trv_intl_pct').value) / 100;
+    const priceFit = Number(document.getElementById('trv_pkg_fit').value);
+    const priceGrp = Number(document.getElementById('trv_pkg_grp').value);
+    const optPct = Number(document.getElementById('trv_opt_pct').value) / 100;
+
+    // Faktor pengali wilayah: Domestik 0.6x, Asia Pasifik 1.2x, Internasional 2.0x
+    const regionMultiplier = (domPct * 0.6) + (asiaPct * 1.2) + (intlPct * 2.0);
+    const premiFit = (vol * fitPct) * priceFit * regionMultiplier;
+    const premiGrp = (vol * grpPct) * priceGrp * regionMultiplier;
+    const bundling = premiFit + premiGrp;
+    const optional = bundling * optPct;
+
+    lastCalcResult = { bundling, optional };
+    document.getElementById('res_travel').innerHTML = `
+      <div class="calc-item"><span>Potensi Premi FIT / Thn</span><strong>${fmtRp(premiFit)}</strong></div>
+      <div class="calc-item"><span>Potensi Premi Group / Thn</span><strong>${fmtRp(premiGrp)}</strong></div>
+      <div class="calc-item"><span>Total Potensi Bundling / Thn</span><strong>${fmtRp(bundling)}</strong></div>
+      <div class="calc-item"><span>Total Potensi Optional / Thn</span><strong>${fmtRp(optional)}</strong></div>
+    `;
+  }
+
+  function calcOthers() {
+    const sel = document.getElementById('oth_paket');
+    const premiUnit = Number(sel.value || 0);
+    const upText = sel.options[sel.selectedIndex]?.getAttribute('data-up') || '-';
+    const vol = Number(document.getElementById('oth_vol').value);
+    const optPct = Number(document.getElementById('oth_opt_pct').value) / 100;
+    const kom1 = Number(document.getElementById('oth_kom1').value);
+    const kom2 = Number(document.getElementById('oth_kom2').value);
+
+    const bundling = vol * premiUnit;
+    const optional = bundling * optPct;
+    const netPremi = bundling * (1 - (kom1 + kom2) / 100);
+
+    lastCalcResult = { bundling, optional };
+    document.getElementById('res_others').innerHTML = `
+      <div class="calc-item"><span>Nilai Pertanggungan (UP)</span><strong>${upText}</strong></div>
+      <div class="calc-item"><span>Potensi Premi Bundling / Thn</span><strong>${fmtRp(bundling)}</strong></div>
+      <div class="calc-item"><span>Potensi Premi Optional / Thn</span><strong>${fmtRp(optional)}</strong></div>
+      <div class="calc-item"><span>Nett Premi Setelah Komisi</span><strong>${fmtRp(netPremi)}</strong></div>
+    `;
+  }
+
+  function applyCalcToLead(type) {
+    const id = Number(document.getElementById('calcLeadTarget').value);
+    if (!id) return alert('Pilih leads terlebih dahulu pada dropdown di kanan atas kartu kalkulator!');
+    const idx = leads.findIndex(x => x.id === id);
+    leads[idx].bundling = Math.round(lastCalcResult.bundling);
+    leads[idx].optional = Math.round(lastCalcResult.optional);
+    persistData();
+    renderAll();
+    alert(`Proyeksi premi (${type}) berhasil diperbarui ke data leads ${leads[idx].pt}!`);
+  }
+
+  // ======================== 6. MASTER PAKET INSURANCE & CABANG (CRUD) ========================
+  function renderMasterTables() {
+    document.getElementById('masterPackageBody').innerHTML = packages.map(p => `
+      <tr>
+        <td><input value="${p.category}" onchange="updatePackage(${p.id}, 'category', this.value)" style="width:190px; padding:4px;"></td>
+        <td><input value="${p.name}" onchange="updatePackage(${p.id}, 'name', this.value)" style="width:140px; padding:4px;"></td>
+        <td><input value="${p.duration}" onchange="updatePackage(${p.id}, 'duration', this.value)" style="width:120px; padding:4px;"></td>
+        <td><input type="number" value="${p.price}" onchange="updatePackage(${p.id}, 'price', Number(this.value))" style="width:110px; padding:4px;"></td>
+        <td><input value="${p.up}" onchange="updatePackage(${p.id}, 'up', this.value)" style="width:160px; padding:4px;"></td>
+        <td><button class="btn btn-danger btn-sm" onclick="deletePackage(${p.id})">Hapus</button></td>
+      </tr>
+    `).join('');
+
+    document.getElementById('masterBranchBody').innerHTML = branches.map(b => `
+      <tr>
+        <td>${b.wilayah}</td>
+        <td><strong>${b.cabang}</strong></td>
+        <td>${b.mbo}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteBranch(${b.id})">Hapus</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function addNewPackage() {
+    const category = prompt('Kategori Produk (PA / Extended Warranty / Travel Insurance):', 'PA (Sport/Visitor/Pendidikan)');
+    if (!category) return;
+    const name = prompt('Nama Paket (misal: Paket G):', 'Paket Baru');
+    const duration = prompt('Durasi / Periode (misal: 1 Hari / Per Trip):', '1 Hari');
+    const price = Number(prompt('Harga Premi (Rp) atau Rate (%):', '10000'));
+    const up = prompt('Nilai Pertanggungan (UP):', 'Rp 20.000.000');
+
+    packages.push({ id: Date.now(), category, name, duration, price, up });
+    persistData();
+    renderAll();
+  }
+
+  function updatePackage(id, field, val) {
+    const idx = packages.findIndex(p => p.id === id);
+    if (idx > -1) {
+      packages[idx][field] = val;
+      persistData();
+      populateCalculatorDropdowns();
+    }
+  }
+
+  function deletePackage(id) {
+    if (!confirm('Hapus paket asuransi ini dari master?')) return;
+    packages = packages.filter(p => p.id !== id);
+    persistData();
+    renderAll();
+  }
+
+  function addNewBranch() {
+    const wilayah = prompt('Pilih Wilayah (Wilayah 1 / Wilayah 2 / Wilayah 3):', 'Wilayah 3');
+    if (!wilayah) return;
+    const cabang = prompt('Nama Cabang BCAi (huruf kapital):', 'CIREBON');
+    const mbo = prompt('MBD / MBO:', 'MBO BANDUNG');
+    if (cabang) {
+      branches.push({ id: Date.now(), wilayah, cabang: cabang.toUpperCase(), mbo });
+      persistData();
+      onWilayahChange();
+    }
+  }
+
+  function deleteBranch(id) {
+    branches = branches.filter(b => b.id !== id);
+    persistData();
+    onWilayahChange();
+  }
+
+  // ======================== 7. EXPORT CSV ========================
+  function exportCSV() {
+    const data = getFilteredLeads();
+    const headers = ['Wilayah,Cabang,BS,Stage,Progress,Nama PT,Brand,Produk,Skema,Status,Bundling,Optional,Form1,Form2'];
+    const rows = data.map(l =>
+      `"${l.wilayah}","${l.cabang}","${l.bs}","${l.stage}",${l.progress},"${l.pt}","${l.brand}","${l.produk}","${l.skema}","${l.status}",${l.bundling},${l.optional},${l.form1Done},${l.form2Done}`
+    );
+    const blob = new Blob([headers.concat(rows).join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Logbook_Retail_Affinity_${document.getElementById('filterWilayah').value}.csv`;
+    a.click();
+  }
+
+  // Init
+  onWilayahChange();
+  renderDynamicForm2Fields();
+  initSignaturePads();
+</script>
+</body>
+</html>
